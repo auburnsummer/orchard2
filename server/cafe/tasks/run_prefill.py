@@ -11,6 +11,7 @@ from aiohttp import ClientSession
 from aiohttp_s3_client import S3Client
 from asgiref.sync import async_to_sync
 from django.db import IntegrityError, transaction
+from cafe.tasks.react_to_message import react_to_message
 from essfree.essfree import Essfree
 from huey.contrib.djhuey import db_task
 from orchard.settings import (
@@ -121,10 +122,23 @@ def run_prefill_v2(prefill_id: str, session_id: str):
         url = f"https://discord.com/api/v10/webhooks/{DISCORD_CLIENT_ID}/{session.interaction_token}/messages/@original"
         payload = render_add_session(session)['data']
         client.patch(url, json=payload)
-    if session.channel_id and session.message_id:
-        with httpx.Client() as client:
-            url = f"https://discord.com/api/v10/channels/{session.channel_id}/messages/{session.message_id}/reactions/✅/@me"
-            client.put(url, headers={"Authorization": f"Bot {DISCORD_BOT_TOKEN}"})
+
+    # we should react if:
+    #  - it's a new level and it was created
+    #  - it's an update and the update was successful
+    # but not if:
+    #. - the level already exists
+    #. - they're doing the prepost flow
+    should_react = (
+        session.channel_id and
+        session.message_id and
+        update_ok and
+        not session.prefill.go_to_prepost and
+        session.prefill.level is not None
+    )
+    print("Should react:", should_react)
+    if should_react:
+        react_to_message(session.channel_id, session.message_id, "✅")
 
 @db_task(priority=200)
 def run_prefill(prefill_id: str):

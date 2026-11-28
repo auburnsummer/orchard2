@@ -33,7 +33,7 @@ class AddSession(models.Model):
 
     phase = models.IntegerField(choices=AddSessionPhase.choices, default=AddSessionPhase.SELECTING_ATTACHMENT)
 
-    prefill = models.ForeignKey(RDLevelPrefillResult, blank=True, null=True, default=None, on_delete=models.CASCADE)
+    prefill = models.OneToOneField(RDLevelPrefillResult, blank=True, null=True, default=None, on_delete=models.CASCADE, related_name="add_session")
 
     # the attachments from the original Discord message, stored as a JSON array. 
     # nb: the attachments are only sent in the initial interaction so we need to store them here for later phases.
