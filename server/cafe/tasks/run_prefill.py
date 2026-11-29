@@ -136,7 +136,6 @@ def run_prefill_v2(prefill_id: str, session_id: str):
         not session.prefill.go_to_prepost and
         session.prefill.level is not None
     )
-    print("Should react:", should_react)
     if should_react:
         react_to_message(session.channel_id, session.message_id, "✅")
 
