@@ -47,7 +47,13 @@ class RDLevelPrefillResult(models.Model):
     overwrite_metadata = models.BooleanField(default=False)
 
     # addsession's backreference
-    add_session: "AddSession" = None
+    @property
+    def add_session(self):
+        from cafe.models.add_session import AddSession
+        try:
+            return AddSession.objects.get(prefill=self)
+        except AddSession.DoesNotExist:
+            return None
 
     def to_dict(self):
         return {

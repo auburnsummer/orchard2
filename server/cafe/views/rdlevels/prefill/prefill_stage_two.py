@@ -22,6 +22,10 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
     prefill = get_object_or_404(RDLevelPrefillResult, pk=prefill_id)
     add_session = prefill.add_session
 
+    def react():
+        if add_session is not None:
+            react_to_message(add_session.channel_id, add_session.message_id, "✅")
+
     if request.method == 'POST':
         if prefill.prefill_type == 'new':
             # we're adding a level. JSON encoded data is provided by the client in the "prefill" form property.
@@ -34,7 +38,8 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
                     with transaction.atomic():
                         level.save()
                         prefill.delete()
-                        react_to_message(add_session.channel_id, add_session.message_id, "✅")
+                        if add_session is not None:
+                            react()
 
                     new_level_id = level.id
                     return redirect("cafe:level_view", new_level_id)
@@ -62,7 +67,8 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
                         with transaction.atomic():
                             level.save()
                             prefill.delete()
-                            react_to_message(add_session.channel_id, add_session.message_id, "✅")
+                            if add_session is not None:
+                                react()
 
                         messages.success(request, "Level link updated successfully")
 
