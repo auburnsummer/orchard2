@@ -22,9 +22,12 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
     prefill = get_object_or_404(RDLevelPrefillResult, pk=prefill_id)
     add_session = prefill.add_session
 
-    def react():
+    def _react():
         if add_session is not None:
             react_to_message(add_session.channel_id, add_session.message_id, "✅")
+
+    def react():
+        transaction.on_commit(_react)
 
     if request.method == 'POST':
         if prefill.prefill_type == 'new':

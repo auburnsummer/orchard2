@@ -134,6 +134,7 @@ def run_prefill_v2(prefill_id: str, session_id: str):
         session.message_id and
         update_ok and
         not session.prefill.go_to_prepost and
+        session.prefill.ready and 
         session.prefill.level is not None
     )
     if should_react:
