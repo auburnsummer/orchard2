@@ -1,18 +1,18 @@
+import msgspec
+from django import forms
 from django.contrib import messages
 from django.db import transaction
-from rules.contrib.views import objectgetter, permission_required
-from vitals.vitals import PREFILL_VERSION
-from cafe.tasks.run_prefill import make_level_from_prefill
-from cafe.views.types import AuthenticatedHttpRequest
-from cafe.models.rdlevels.prefill import RDLevelPrefillResult
-from cafe.models.rdlevels.rdlevel import RDLevel
-from cafe.views.rdlevels.common import AddLevelPayload
 from django.shortcuts import get_object_or_404, redirect
-from django import forms
+from rules.contrib.views import objectgetter, permission_required
 
 from cafe.bridge.response import Response
+from cafe.models.rdlevels.prefill import RDLevelPrefillResult
+from cafe.models.rdlevels.rdlevel import RDLevel
+from cafe.tasks.react_to_message import react_to_message
+from cafe.tasks.run_prefill import make_level_from_prefill
+from cafe.views.rdlevels.common import AddLevelPayload
+from cafe.views.types import AuthenticatedHttpRequest
 
-import msgspec
 
 class PrefillStageTwoPayload(forms.Form):
     prefill = forms.CharField()
@@ -20,6 +20,14 @@ class PrefillStageTwoPayload(forms.Form):
 @permission_required('cafe.can_make_levels_from_rdlevelprefillresult', fn=objectgetter(RDLevelPrefillResult, 'prefill_id'))
 def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
     prefill = get_object_or_404(RDLevelPrefillResult, pk=prefill_id)
+    add_session = prefill.add_session
+
+    def _react():
+        if add_session is not None:
+            react_to_message(add_session.channel_id, add_session.message_id, "✅")
+
+    def react():
+        transaction.on_commit(_react)
 
     if request.method == 'POST':
         if prefill.prefill_type == 'new':
@@ -33,6 +41,8 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
                     with transaction.atomic():
                         level.save()
                         prefill.delete()
+                        if add_session is not None:
+                            react()
 
                     new_level_id = level.id
                     return redirect("cafe:level_view", new_level_id)
@@ -60,6 +70,8 @@ def prefill_stage_two(request: AuthenticatedHttpRequest, prefill_id: str):
                         with transaction.atomic():
                             level.save()
                             prefill.delete()
+                            if add_session is not None:
+                                react()
 
                         messages.success(request, "Level link updated successfully")
 

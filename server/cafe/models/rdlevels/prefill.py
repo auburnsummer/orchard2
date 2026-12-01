@@ -1,12 +1,17 @@
-import rules
-from django.db import models
-from cafe.models.id_utils import generate_rdlevel_prefill_id, RDLEVEL_PREFILL_ID_LENGTH
+from typing import TYPE_CHECKING
 
-from cafe.models import User, Club
+import rules
 from django.core.serializers.json import DjangoJSONEncoder
+from django.db import models
 from django.utils.timezone import now
 
+from cafe.models import Club, User
+from cafe.models.id_utils import RDLEVEL_PREFILL_ID_LENGTH, generate_rdlevel_prefill_id
+
 from .predicates import can_make_level_from_prefill
+
+if TYPE_CHECKING:
+    from cafe.models.add_session import AddSession
 
 class RDLevelPrefillResult(models.Model):
     """
@@ -40,6 +45,15 @@ class RDLevelPrefillResult(models.Model):
     # whether to overwrite the metadata of the level with the metadata from the rdzip.
     # only relevant if prefill_type is "update".
     overwrite_metadata = models.BooleanField(default=False)
+
+    # addsession's backreference
+    @property
+    def add_session(self):
+        from cafe.models.add_session import AddSession
+        try:
+            return AddSession.objects.get(prefill=self)
+        except AddSession.DoesNotExist:
+            return None
 
     def to_dict(self):
         return {

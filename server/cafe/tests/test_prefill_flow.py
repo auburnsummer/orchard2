@@ -9,15 +9,15 @@ It handles:
 """
 
 import json
-import pytest
 from unittest.mock import patch
-from django.utils import timezone
 
+import pytest
+from cafe.models.clubs.club import Club
+from cafe.models.clubs.club_membership import ClubMembership
 from cafe.models.rdlevels.prefill import RDLevelPrefillResult
 from cafe.models.rdlevels.rdlevel import RDLevel
 from cafe.models.user import User
-from cafe.models.clubs.club import Club
-from cafe.models.clubs.club_membership import ClubMembership
+from django.utils import timezone
 
 
 @pytest.fixture

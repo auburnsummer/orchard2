@@ -1,6 +1,8 @@
 import textwrap
 
 from django.http import JsonResponse
+from django.urls import reverse
+from orchard.settings import DOMAIN_URL
 from vitals.vitals import PREFILL_VERSION
 
 from cafe.models.add_session import AddSession, AddSessionPhase
@@ -9,10 +11,21 @@ from cafe.models.rdlevels.rdlevel import RDLevel
 from cafe.models.rdlevels.tempuser import get_or_create_discord_user
 from cafe.tasks.run_prefill import run_prefill_v2
 
-from .utils import Flags, ResponseType, action_row, button, ephemeral_response, get_club_from_guild_id, label, option, seperator, string_select, text, text_input, checkbox
-
-from orchard.settings import DOMAIN_URL
-from django.urls import reverse
+from .utils import (
+    Flags,
+    ResponseType,
+    action_row,
+    button,
+    checkbox,
+    ephemeral_response,
+    get_club_from_guild_id,
+    label,
+    option,
+    seperator,
+    string_select,
+    text,
+    text_input,
+)
 
 NO_GROUP_RESPONSE = ephemeral_response("No group found for this server (the server owner needs to use the `/connectgroup` command)")
 NO_ATTACHMENTS_RESPONSE = ephemeral_response("The post doesn't have any attachments ending with .rdzip!")
@@ -197,7 +210,9 @@ def add_v2(data, check_user_is_poster=True):
         user = user,
         interaction_token = data['token'],
         phase = phase,
-        attachments = attachments
+        attachments = attachments,
+        channel_id = data['channel_id'],
+        message_id = target_id,
     )
     # if we are on phase SELECTING_TYPE, set selected_attachment_url straight away
     if phase == AddSessionPhase.SELECTING_TYPE:
