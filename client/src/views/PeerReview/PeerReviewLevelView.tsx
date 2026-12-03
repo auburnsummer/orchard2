@@ -454,7 +454,7 @@ export function PeerReviewLevelView({
       }
     } catch (error) {
       const errorText = error instanceof Error ? error.message : String(error);
-      console.error("Error submitting webhooks:", errorText);
+      console.error(error);
       alert(`Error submitting webhooks: ${errorText}`);
       return;
     }
