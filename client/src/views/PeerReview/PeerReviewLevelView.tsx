@@ -447,9 +447,16 @@ export function PeerReviewLevelView({
     if (doPrivatePost && pathlabWebhookUrl) {
       promises.push(webhookPost(pathlabWebhookUrl, webhookPayloads.private));
     }
-    await Promise.all(promises);
-    if (pingUser && userDiscordID && publicWebhookUrl) {
-      await webhookPost(publicWebhookUrl, webhookPayloads.pingMessage);
+    try {
+      await Promise.all(promises);
+      if (pingUser && userDiscordID && publicWebhookUrl) {
+        await webhookPost(publicWebhookUrl, webhookPayloads.pingMessage);
+      }
+    } catch (error) {
+      const errorText = error instanceof Error ? error.message : String(error);
+      console.error(error);
+      alert(`Error submitting webhooks: ${errorText}`);
+      return;
     }
     formRef.current?.submit();
   };
