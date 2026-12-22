@@ -54,7 +54,7 @@
     "prettier-plugin-tailwindcss": "^0.7.0",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^6.4.5",
+    "vite": "^6.4.6",
     "vite-bundle-analyzer": "^1.1.0"
   }
 }
